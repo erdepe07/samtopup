@@ -1,30 +1,28 @@
 <?php
 // Logo & favicon dinamis.
 // - Logo utama diunggah lewat admin (Konfigurasi > Umum > Logo).
-// - Logo mode terang (opsional): taruh "logo-light.svg" / "logo-light.png" di assets/images/ (menggantikan logo dari admin).
 // - Logo mode gelap (opsional): taruh file "logo-dark.svg" / "logo-dark.png" di assets/images/.
 // - Favicon (opsional): taruh "favicon.svg" / "favicon.png" / "favicon.ico" di assets/images/.
 $imgDir   = FCPATH . 'assets/images/';
-$lightLogo = $web['logo'];
-foreach (['logo-light.svg', 'logo-light.png', 'logo-light.webp'] as $f) {
-    if (is_file($imgDir . $f)) { $lightLogo = $f; break; }
-}
 $darkLogo = null;
 foreach (['logo-dark.svg', 'logo-dark.png', 'logo-dark.webp'] as $f) {
     if (is_file($imgDir . $f)) { $darkLogo = $f; break; }
 }
-$favicon = $lightLogo;
+$favicon = $web['logo'];
 foreach (['favicon.svg', 'favicon.png', 'favicon.ico'] as $f) {
     if (is_file($imgDir . $f)) { $favicon = $f; break; }
 }
 $faviconExt  = strtolower(pathinfo($favicon, PATHINFO_EXTENSION));
 $faviconType = ['svg' => 'image/svg+xml', 'png' => 'image/png', 'ico' => 'image/x-icon', 'webp' => 'image/webp'][$faviconExt] ?? 'image/png';
 
-$logoImg = function ($extraClass = '', $style = '') use ($web, $darkLogo, $lightLogo) {
+// Tombol download APK di bar atas. Isi $apkUrl dengan link file APK (atau kosongkan '' untuk menyembunyikan bar).
+$apkUrl = base_url() . '/assets/samtopup.apk';
+
+$logoImg = function ($extraClass = '', $style = '') use ($web, $darkLogo) {
     $base = base_url() . '/assets/images/';
     $alt  = htmlspecialchars($web['name'], ENT_QUOTES);
     $st   = $style !== '' ? ' style="' . $style . '"' : '';
-    $html = '<img src="' . $base . $lightLogo . '" alt="' . $alt . '" class="brand-logo' . ($darkLogo ? ' logo-light' : '') . ' ' . $extraClass . '"' . $st . '>';
+    $html = '<img src="' . $base . $web['logo'] . '" alt="' . $alt . '" class="brand-logo' . ($darkLogo ? ' logo-light' : '') . ' ' . $extraClass . '"' . $st . '>';
     if ($darkLogo) {
         $html .= '<img src="' . $base . $darkLogo . '" alt="' . $alt . '" class="brand-logo logo-dark ' . $extraClass . '"' . $st . '>';
     }
@@ -99,6 +97,7 @@ $logoImg = function ($extraClass = '', $style = '') use ($web, $darkLogo, $light
                 --shadow-lg: 0 20px 40px -16px rgba(29, 78, 216, .25);
                 --radius: 14px;
                 --nav-h: 72px;
+                --apk-h: <?= $apkUrl !== '' ? '38px' : '0px'; ?>;
 
                 /* alias lama agar view anak tetap jalan */
                 --warna: var(--bg);
@@ -150,7 +149,7 @@ $logoImg = function ($extraClass = '', $style = '') use ($web, $darkLogo, $light
             label { font-weight: 600; text-transform: none; color: var(--ink); }
 
             .content {
-                padding-top: calc(var(--nav-h) + 40px);
+                padding-top: calc(var(--nav-h) + var(--apk-h) + 40px);
                 min-height: 446px;
             }
 
@@ -162,7 +161,24 @@ $logoImg = function ($extraClass = '', $style = '') use ($web, $darkLogo, $light
             /* =========================================================
                NAVBAR
             ========================================================= */
+            .apk-bar {
+                position: fixed; top: 0; left: 0; right: 0;
+                height: var(--apk-h);
+                z-index: 1032;
+                background: #0b0f1a;
+                display: flex; align-items: center; justify-content: flex-end;
+                padding: 0 max(16px, calc((100% - 1140px) / 2 + 12px));
+            }
+            .apk-bar a {
+                display: inline-flex; align-items: center; gap: 8px;
+                color: #e8ecf5 !important; font-size: 13px; font-weight: 500;
+                text-decoration: none;
+            }
+            .apk-bar a:hover { color: #fff !important; }
+            .apk-bar svg { width: 14px; height: 14px; fill: currentColor; }
+            @media (max-width: 575.98px) { .apk-bar { justify-content: center; } }
             .site-nav {
+                top: var(--apk-h);
                 height: var(--nav-h);
                 background: color-mix(in srgb, var(--bg) 82%, transparent);
                 -webkit-backdrop-filter: saturate(160%) blur(14px);
@@ -536,6 +552,14 @@ $logoImg = function ($extraClass = '', $style = '') use ($web, $darkLogo, $light
     </head>
     <body>
         <div id="wrapper">
+            <?php if ($apkUrl !== ''): ?>
+            <div class="apk-bar">
+                <a href="<?= $apkUrl; ?>" download>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v13h10V5H7zm5 14.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>
+                    Download Aplikasi Sam Topup (APK)
+                </a>
+            </div>
+            <?php endif; ?>
             <header>
                 <nav class="navbar navbar-expand-lg fixed-top site-nav">
                     <div class="container">
