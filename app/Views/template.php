@@ -5,9 +5,11 @@
 // - Favicon (opsional): taruh "favicon.svg" / "favicon.png" / "favicon.ico" di assets/images/.
 $imgDir   = FCPATH . 'assets/images/';
 $darkLogo = null;
-foreach (['logo-dark.svg', 'logo-dark.png', 'logo-dark.webp'] as $f) {
+foreach (['logo-samtopup-dark.svg', 'logo-dark.svg', 'logo-dark.png', 'logo-dark.webp'] as $f) {
     if (is_file($imgDir . $f)) { $darkLogo = $f; break; }
 }
+// Logo terang: pakai logo-samtopup.svg jika ada di assets/images/, kalau tidak pakai logo dari admin.
+if (is_file($imgDir . 'logo-samtopup.svg')) { $web['logo'] = 'logo-samtopup.svg'; }
 $favicon = $web['logo'];
 foreach (['favicon.svg', 'favicon.png', 'favicon.ico'] as $f) {
     if (is_file($imgDir . $f)) { $favicon = $f; break; }
@@ -177,6 +179,7 @@ $logoImg = function ($extraClass = '', $style = '') use ($web, $darkLogo) {
             .apk-bar a:hover { color: #fff !important; }
             .apk-bar svg { width: 14px; height: 14px; fill: currentColor; }
             @media (max-width: 575.98px) { .apk-bar { justify-content: center; } }
+            .content.home-page { padding-top: calc(var(--nav-h) + var(--apk-h)) !important; }
             .site-nav {
                 top: var(--apk-h);
                 height: var(--nav-h);
